@@ -1,0 +1,54 @@
+attempts=2 rows=2 total=382.60 expected=191.30 done=2 events=[1, 2]
+Fsecond_insert=True stored_rows=[(1, 10.0), (1, 20.0)]
+F
+=================================== FAILURES ===================================
+_____________ test_retry_after_progress_failure_stores_one_result ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a4b6c40>
+
+    def test_retry_after_progress_failure_stores_one_result(monkeypatch):
+        monkeypatch.setattr(vision.random, "random", lambda: 1.0)
+        events = []
+    
+        def publish(job_id, page_no, pages_done, total_pages):
+            events.append(pages_done)
+            if len(events) == 1:
+                raise ProgressPublishError("injected failure after saving result")
+    
+        monkeypatch.setattr("takeoff.workers.progress.publish", publish)
+        db = Database()
+        job = build_job("retry", 1)
+        repo_jobs.create(db, job)
+        expected = vision.analyze_page(render.render_page(job, 1).data)["area_sqft"]
+        policy = RetryPolicy(max_attempts=2, base_s=0, cap_s=0, jitter=False)
+        assert dispatcher.run_page(db, job, 1, dispatcher.gate_for(job), policy)
+        attempts = repo_pages.get(db, job.job_id, 1)["attempts"]
+        rows = totals.measured_pages(db, job.job_id)
+        total = totals.job_total(db, job.job_id)
+        done = repo_jobs.get(db, job.job_id)["pages_done"]
+        print(f"attempts={attempts} rows={rows} total={total:.2f} expected={expected:.2f} done={done} events={events}")
+>       assert (attempts, rows, total, done, events) == (2, 1, expected, 1, [1, 1])
+E       assert (2, 2, 382.6, 2, [1, 2]) == (2, 1, 191.3, 1, [1, 1])
+E         
+E         At index 1 diff: 2 != 1
+E         Use -v to get more diff
+
+/Users/danielngira/assessments/cloud-assessment/experiments/test_page_retry.py:33: AssertionError
+_______________ test_existing_page_result_rejects_a_new_receipt ________________
+
+    def test_existing_page_result_rejects_a_new_receipt():
+        db = Database()
+        job = build_job("existing", 1)
+        repo_jobs.create(db, job)
+        assert repo_results.record(db, "old-invocation-receipt", job.job_id, 1, 10.0)
+        stored = repo_results.record(db, "new-receipt", job.job_id, 1, 20.0)
+        rows = totals.page_breakdown(db, job.job_id)
+        print(f"second_insert={stored} stored_rows={rows}")
+>       assert stored is False
+E       assert True is False
+
+/Users/danielngira/assessments/cloud-assessment/experiments/test_page_retry.py:44: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../Users/danielngira/assessments/cloud-assessment/experiments/test_page_retry.py::test_retry_after_progress_failure_stores_one_result
+FAILED ../../../../Users/danielngira/assessments/cloud-assessment/experiments/test_page_retry.py::test_existing_page_result_rejects_a_new_receipt
+2 failed in 0.08s

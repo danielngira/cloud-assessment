@@ -37,13 +37,13 @@ def test_render_is_stable_for_the_same_page():
     assert render.render_page(job, 4).data == render.render_page(job, 4).data
 
 
-def test_receipts_are_unique_per_invocation():
-    """Two deliveries of the same page must not collide in the results
-    table, otherwise the second delivery is silently dropped."""
+def test_receipts_identify_a_page_across_invocations():
+    """Two deliveries of the same page represent the same stored result."""
     job = build_job("w-4", 10)
     a = _ctx(job, 5, attempt=1, rid="aaa").receipt
     b = _ctx(job, 5, attempt=2, rid="bbb").receipt
-    assert a != b
+    assert a == b
+    assert a != _ctx(job, 6, rid="aaa").receipt
     assert len(a) == 24
 
 

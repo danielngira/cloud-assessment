@@ -1,0 +1,40 @@
+legacy=False status, measured, failed, total=('stuck', 96, 1, 960.0)
+Flegacy=True status, measured, failed, total=('stuck', 96, 1, 960.0)
+Flegacy=False status, measured, failed, page=('complete', 4, 0, 'pending'); publishes=4
+Flegacy=True status, measured, failed, page=('stuck', 4, 1, 'failed'); publishes=4
+F
+=================================== FAILURES ===================================
+____________ test_unreadable_page_settles_with_partial_total[False] ____________
+/Users/danielngira/assessments/cloud-assessment/experiments/test_job_settlement.py:31: in test_unreadable_page_settles_with_partial_total
+    assert observed == ("complete", 96, 1, 960.0)
+E   AssertionError: assert ('stuck', 96, 1, 960.0) == ('complete', 96, 1, 960.0)
+E     
+E     At index 0 diff: 'stuck' != 'complete'
+E     Use -v to get more diff
+____________ test_unreadable_page_settles_with_partial_total[True] _____________
+/Users/danielngira/assessments/cloud-assessment/experiments/test_job_settlement.py:31: in test_unreadable_page_settles_with_partial_total
+    assert observed == ("complete", 96, 1, 960.0)
+E   AssertionError: assert ('stuck', 96, 1, 960.0) == ('complete', 96, 1, 960.0)
+E     
+E     At index 0 diff: 'stuck' != 'complete'
+E     Use -v to get more diff
+________ test_persistent_progress_failure_preserves_measurement[False] _________
+/Users/danielngira/assessments/cloud-assessment/experiments/test_job_settlement.py:55: in test_persistent_progress_failure_preserves_measurement
+    assert observed == ("complete", 1, 0, "done")
+E   AssertionError: assert ('complete', 4, 0, 'pending') == ('complete', 1, 0, 'done')
+E     
+E     At index 1 diff: 4 != 1
+E     Use -v to get more diff
+_________ test_persistent_progress_failure_preserves_measurement[True] _________
+/Users/danielngira/assessments/cloud-assessment/experiments/test_job_settlement.py:55: in test_persistent_progress_failure_preserves_measurement
+    assert observed == ("complete", 1, 0, "done")
+E   AssertionError: assert ('stuck', 4, 1, 'failed') == ('complete', 1, 0, 'done')
+E     
+E     At index 0 diff: 'stuck' != 'complete'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED ../../../../Users/danielngira/assessments/cloud-assessment/experiments/test_job_settlement.py::test_unreadable_page_settles_with_partial_total[False]
+FAILED ../../../../Users/danielngira/assessments/cloud-assessment/experiments/test_job_settlement.py::test_unreadable_page_settles_with_partial_total[True]
+FAILED ../../../../Users/danielngira/assessments/cloud-assessment/experiments/test_job_settlement.py::test_persistent_progress_failure_preserves_measurement[False]
+FAILED ../../../../Users/danielngira/assessments/cloud-assessment/experiments/test_job_settlement.py::test_persistent_progress_failure_preserves_measurement[True]
+4 failed in 1.44s

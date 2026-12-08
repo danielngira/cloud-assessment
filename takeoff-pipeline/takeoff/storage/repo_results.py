@@ -1,18 +1,23 @@
-import sqlite3
+from ..core import clock
 
 
-def record(db, receipt, job_id, page_no, area_sqft, source="vision"):
-    """Store a page result. Returns True if this call stored a new row,
-    False if the receipt had already been recorded."""
-    try:
-        db.execute(
+def record(db, receipt, job_id, page_no, area_sqft, source="vision", *, count_done=False):
+    """Store the first result for a page and optionally advance the job count."""
+    with db.tx() as cur:
+        cur.execute(
             "INSERT INTO results (receipt, job_id, page_no, area_sqft, source) "
-            "VALUES (?, ?, ?, ?, ?)",
-            (receipt, job_id, page_no, area_sqft, source),
+            "SELECT ?, ?, ?, ?, ? WHERE NOT EXISTS ("
+            "SELECT 1 FROM results WHERE job_id = ? AND page_no = ?) "
+            "ON CONFLICT(receipt) DO NOTHING",
+            (receipt, job_id, page_no, area_sqft, source, job_id, page_no),
         )
-        return True
-    except sqlite3.IntegrityError:
-        return False
+        stored = cur.rowcount == 1
+        if stored and count_done:
+            cur.execute(
+                "UPDATE jobs SET pages_done = pages_done + 1, updated_at = ? WHERE job_id = ?",
+                (clock.stamp(), job_id),
+            )
+        return stored
 
 
 def rows(db, job_id):

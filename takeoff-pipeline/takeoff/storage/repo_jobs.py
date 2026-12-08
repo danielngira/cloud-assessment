@@ -11,18 +11,22 @@ def _row(values):
     return dict(zip(_COLUMNS, values))
 
 
-def create(db, job):
+def create(db, job, *, if_absent=False):
     now = clock.stamp()
+    conflict = " ON CONFLICT(job_id) DO NOTHING" if if_absent else ""
     with db.tx() as cur:
         cur.execute(
             "INSERT INTO jobs (job_id, total_pages, scale, sheet_size, fingerprint, created_at, updated_at) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            "VALUES (?, ?, ?, ?, ?, ?, ?)" + conflict,
             (job.job_id, job.total_pages, job.scale, job.sheet_size, job.fingerprint, now, now),
         )
+        if cur.rowcount == 0:
+            return False
         cur.executemany(
             "INSERT INTO pages (job_id, page_no) VALUES (?, ?)",
             [(job.job_id, n) for n in range(1, job.total_pages + 1)],
         )
+        return True
 
 
 def get(db, job_id):

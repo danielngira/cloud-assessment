@@ -1,0 +1,11 @@
+vision.py matches the original byte-for-byte
+......                                                                   [100%]
+6 passed in 0.05s
+job verification-120  status=complete  pages=120  done=119  failed=1
+total area: 26,931.02 sq ft over 119 measured pages
+memo: {'hits': 9, 'misses': 125, 'size': 119}
+counters: {'vision.ok': 119, 'progress.published': 119, 'progress.failed': 9, 'page.retry': 15, 'vision.timeout': 6}
+as of 2026-12-07 22:34:17 (America/Chicago)
+elapsed: 0.07s
+....................................................                     [100%]
+52 passed in 1.44s

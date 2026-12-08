@@ -1,0 +1,13 @@
+legacy=False status, measured, failed, total=('complete', 96, 1, 960.0)
+.legacy=True status, measured, failed, total=('complete', 96, 1, 960.0)
+.2026-12-07 22:28:09,919 WARNING takeoff.dispatcher: progress delivery failed for progress-outage-False/1: injected persistent outage
+legacy=False status, measured, failed, page=('complete', 1, 0, 'done'); publishes=4
+.2026-12-07 22:28:10,010 WARNING takeoff.dispatcher: progress delivery failed for progress-outage-True/1: injected persistent outage
+legacy=True status, measured, failed, page=('complete', 1, 0, 'done'); publishes=4
+.scale_48=3108.36 scale_96_warm=2386.39 scale_96_cold=2386.39 mismatched_pages=0/12 same_scale_reupload_hits=12/12
+.attempts=2 rows=1 total=191.30 expected=191.30 done=1 events=[1, 1]
+.second_insert=False stored_rows=[(1, 10.0)]
+.unique_rendered_inputs=495/495 collisions=[] corrupt=[97, 194, 291, 388, 485] areas={100: 82.19, 199: 339.7} labels={1: 'A-01', 99: 'A-99', 100: 'B-01', 150: 'B-51', 199: 'B-100', 200: 'C-01', 500: 'F-01'}
+.changed_rendered_input_reuses_memo_key=False
+.............................
+37 passed in 0.61s

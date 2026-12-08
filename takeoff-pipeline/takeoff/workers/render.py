@@ -38,5 +38,8 @@ def sheet_label(page_no):
     The series letter advances every SHEETS_PER_SERIES sheets and the number
     is the sheet's position within its series.
     """
-    series = chr(ord("A") + page_no // SHEETS_PER_SERIES)
-    return "{}-{:02d}".format(series, page_no % (SHEETS_PER_SERIES - 1))
+    series_index, offset = divmod(page_no, SHEETS_PER_SERIES)
+    series = chr(ord("A") + series_index)
+    # The first series starts at page 1; subsequent series start at 100, 200, etc.
+    number = offset + (series_index > 0)
+    return "{}-{:02d}".format(series, number)

@@ -1,0 +1,48 @@
+FFF.new=2026-01-15T12:00:00Z legacy=2026-01-15T12:00:00Z expected=2026-01-15T18:00:00Z
+Fstatus=complete progress_pct=99.0 failed_pages=1
+Fsum=30.75 sqft reported=2.86 sqm
+.
+=================================== FAILURES ===================================
+________ test_submit_rejects_fractional_or_nonfinite_input[scale-48.9] _________
+/Users/danielngira/assessments/cloud-assessment/experiments/test_api_reporting.py:20: in test_submit_rejects_fractional_or_nonfinite_input
+    with pytest.raises(ValidationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+______ test_submit_rejects_fractional_or_nonfinite_input[total_pages-2.9] ______
+/Users/danielngira/assessments/cloud-assessment/experiments/test_api_reporting.py:20: in test_submit_rejects_fractional_or_nonfinite_input
+    with pytest.raises(ValidationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+_________ test_submit_rejects_fractional_or_nonfinite_input[scale-inf] _________
+/Users/danielngira/assessments/cloud-assessment/experiments/test_api_reporting.py:21: in test_submit_rejects_fractional_or_nonfinite_input
+    app.submit_job(Database(), payload)
+takeoff/api/app.py:36: in submit_job
+    req = schemas.parse_submit(payload)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+takeoff/api/schemas.py:40: in parse_submit
+    scale = _int_field(payload, "scale", 48)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+takeoff/api/schemas.py:30: in _int_field
+    return int(float(str(raw)))
+           ^^^^^^^^^^^^^^^^^^^^
+E   OverflowError: cannot convert float infinity to integer
+______________ test_new_and_legacy_timestamps_are_reported_as_utc ______________
+/Users/danielngira/assessments/cloud-assessment/experiments/test_api_reporting.py:43: in test_new_and_legacy_timestamps_are_reported_as_utc
+    assert new == legacy == "2026-01-15T18:00:00Z"
+E   AssertionError: assert '2026-01-15T12:00:00Z' == '2026-01-15T18:00:00Z'
+E     
+E     - 2026-01-15T18:00:00Z
+E     ?             ^
+E     + 2026-01-15T12:00:00Z
+E     ?             ^
+_________________ test_terminal_progress_includes_failed_pages _________________
+/Users/danielngira/assessments/cloud-assessment/experiments/test_api_reporting.py:53: in test_terminal_progress_includes_failed_pages
+    assert status["progress_pct"] == 100.0
+E   assert 99.0 == 100.0
+=========================== short test summary info ============================
+FAILED ../../../../Users/danielngira/assessments/cloud-assessment/experiments/test_api_reporting.py::test_submit_rejects_fractional_or_nonfinite_input[scale-48.9]
+FAILED ../../../../Users/danielngira/assessments/cloud-assessment/experiments/test_api_reporting.py::test_submit_rejects_fractional_or_nonfinite_input[total_pages-2.9]
+FAILED ../../../../Users/danielngira/assessments/cloud-assessment/experiments/test_api_reporting.py::test_submit_rejects_fractional_or_nonfinite_input[scale-inf]
+FAILED ../../../../Users/danielngira/assessments/cloud-assessment/experiments/test_api_reporting.py::test_new_and_legacy_timestamps_are_reported_as_utc
+FAILED ../../../../Users/danielngira/assessments/cloud-assessment/experiments/test_api_reporting.py::test_terminal_progress_includes_failed_pages
+5 failed, 2 passed in 0.09s

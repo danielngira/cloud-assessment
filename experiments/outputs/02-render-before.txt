@@ -1,0 +1,56 @@
+unique_rendered_inputs=491/495 collisions=[[100, 199], [200, 299], [300, 399], [400, 499]] corrupt=[97, 194, 291, 388, 485] areas={100: 82.19, 199: 82.19} labels={1: 'A-01', 99: 'A-00', 100: 'B-01', 150: 'B-51', 199: 'B-01', 200: 'C-02', 500: 'F-05'}
+Fchanged_rendered_input_reuses_memo_key=True
+F
+=================================== FAILURES ===================================
+____________ test_rendered_sheets_are_distinct_at_maximum_set_size _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1074dd940>
+
+    def test_rendered_sheets_are_distinct_at_maximum_set_size(monkeypatch):
+        monkeypatch.setattr(vision.random, "random", lambda: 1.0)
+        job = build_job("large-set", 500)
+        pages_by_bytes = defaultdict(list)
+        corrupt = []
+        areas = {}
+    
+        for page_no in range(1, job.total_pages + 1):
+            if page_no % 97 == 0:
+                with pytest.raises(render.RenderError):
+                    render.render_page(job, page_no)
+                corrupt.append(page_no)
+                continue
+            page = render.render_page(job, page_no)
+            pages_by_bytes[page.data].append(page_no)
+            if page_no in (100, 199):
+                areas[page_no] = vision.analyze_page(page.data)["area_sqft"]
+    
+        collisions = [pages for pages in pages_by_bytes.values() if len(pages) > 1]
+        labels = {n: render.sheet_label(n) for n in (1, 99, 100, 150, 199, 200, 500)}
+        print(
+            f"unique_rendered_inputs={len(pages_by_bytes)}/495 "
+            f"collisions={collisions} corrupt={corrupt} areas={areas} labels={labels}"
+        )
+>       assert not collisions
+E       assert not [[100, 199], [200, 299], [300, 399], [400, 499]]
+
+/Users/danielngira/assessments/cloud-assessment/experiments/test_rendered_sheet_identity.py:34: AssertionError
+_______________________ test_memo_tracks_rendered_input ________________________
+
+    def test_memo_tracks_rendered_input():
+        from dataclasses import replace
+    
+        from takeoff.cache import memo
+    
+        job = build_job("revised-sheet", 200)
+        page = render.render_page(job, 199)
+        revised = replace(page, data=page.data + b"|revision")
+        keys_match = memo.key_for(job, page) == memo.key_for(job, revised)
+        print(f"changed_rendered_input_reuses_memo_key={keys_match}")
+>       assert not keys_match
+E       assert not True
+
+/Users/danielngira/assessments/cloud-assessment/experiments/test_rendered_sheet_identity.py:51: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../Users/danielngira/assessments/cloud-assessment/experiments/test_rendered_sheet_identity.py::test_rendered_sheets_are_distinct_at_maximum_set_size
+FAILED ../../../../Users/danielngira/assessments/cloud-assessment/experiments/test_rendered_sheet_identity.py::test_memo_tracks_rendered_input
+2 failed in 0.04s

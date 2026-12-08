@@ -1,0 +1,41 @@
+scale_48=3108.36 scale_96_warm=3108.36 scale_96_cold=2386.39 mismatched_pages=12/12 same_scale_reupload_hits=12/12
+F
+=================================== FAILURES ===================================
+__________ test_warm_memo_preserves_measurements_at_a_different_scale __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106db6ea0>
+
+    def test_warm_memo_preserves_measurements_at_a_different_scale(monkeypatch):
+        monkeypatch.setattr(vision.random, "random", lambda: 1.0)
+        memo.clear()
+        db = Database()
+    
+        def measure(job_id, scale):
+            assert run_job(db, job_id, 12, scale=scale)["status"] == "complete"
+            rows = totals.page_breakdown(db, job_id)
+            assert len(rows) == 12
+            return rows, totals.job_total(db, job_id)
+    
+        _, original_total = measure("scale-48", 48)
+        warm_rows, warm_total = measure("scale-96-warm", 96)
+        hits_before_reupload = memo.stats()["hits"]
+        repeated_rows, _ = measure("scale-96-repeat", 96)
+        repeated_hits = memo.stats()["hits"] - hits_before_reupload
+        memo.clear()
+        cold_rows, cold_total = measure("scale-96-cold", 96)
+        mismatches = sum(warm != cold for warm, cold in zip(warm_rows, cold_rows))
+        print(
+            f"scale_48={original_total:.2f} scale_96_warm={warm_total:.2f} "
+            f"scale_96_cold={cold_total:.2f} mismatched_pages={mismatches}/12 "
+            f"same_scale_reupload_hits={repeated_hits}/12"
+        )
+>       assert warm_rows == cold_rows
+E       assert [(1, 191.3), ... 341.87), ...] == [(1, 28.67), ... 178.65), ...]
+E         
+E         At index 0 diff: (1, 191.3) != (1, 28.67)
+E         Use -v to get more diff
+
+/Users/danielngira/assessments/cloud-assessment/experiments/test_measurement_memo.py:32: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../Users/danielngira/assessments/cloud-assessment/experiments/test_measurement_memo.py::test_warm_memo_preserves_measurements_at_a_different_scale
+1 failed in 0.16s

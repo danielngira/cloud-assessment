@@ -10,9 +10,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 from ..config import flags, settings
 from ..core import retry
-from ..core.errors import PermanentError, TransientError
-from ..services import limiter, metrics
-from ..storage import repo_jobs, repo_pages
+from ..core.errors import PermanentError, ProgressPublishError, TransientError
+from ..services import limiter, metrics, vision_client
+from ..storage import repo_pages
 from ..util.logging import get_logger
 from ..workers import handler
 from . import backoff
@@ -24,7 +24,7 @@ def gate_for(job):
     """Concurrency gate the job's pages share while calling the vision
     service."""
     if flags.SHARED_GATE:
-        return limiter.shared("vision", settings.vision.max_in_flight)
+        return vision_client.account_gate()
     return limiter.local(settings.scheduler.per_job_concurrency, name="job:" + job.job_id)
 
 
@@ -40,10 +40,19 @@ def run_page(db, job, page_no, gate, policy):
         except TransientError as exc:
             last_error = exc
             metrics.incr("page.retry")
-            time.sleep(backoff.delay(policy, attempt))
+            if attempt < policy.max_attempts:
+                time.sleep(backoff.delay(policy, attempt))
+    return finish_failed_attempts(db, job, page_no, last_error)
+
+
+def finish_failed_attempts(db, job, page_no, last_error):
+    if isinstance(last_error, ProgressPublishError):
+        # Publishing happens after the result and the measured-page count commit.
+        log.warning("progress delivery failed for %s/%s: %s", job.job_id, page_no, last_error)
+        repo_pages.set_status(db, job.job_id, page_no, "done")
+        return True
     log.info("page %s/%s failed: %s", job.job_id, page_no, last_error)
-    repo_pages.set_status(db, job.job_id, page_no, "failed")
-    repo_jobs.increment_failed(db, job.job_id)
+    repo_pages.mark_failed(db, job.job_id, page_no)
     return False
 
 

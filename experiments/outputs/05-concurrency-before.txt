@@ -1,0 +1,43 @@
+vision.shared_gate=True effective=False
+Flegacy=False shared=False configured_limit=10 peak=10 throttles=200 dispatcher_retries=200 jobs=[('stuck', 7, 23), ('stuck', 3, 27)] elapsed_s=1.515
+Flegacy=False shared=False configured_limit=10 peak=10 throttles=120 dispatcher_retries=120 jobs=[('complete', 30, 0), ('stuck', 0, 30)] elapsed_s=1.516
+Flegacy=True shared=False configured_limit=10 peak=10 throttles=85 dispatcher_retries=0 jobs=[('complete', 30, 0), ('stuck', 26, 4)] elapsed_s=1.509
+Flegacy=False shared=True configured_limit=50 peak=10 throttles=190 dispatcher_retries=190 jobs=[('stuck', 12, 18), ('stuck', 3, 27)] elapsed_s=1.528
+F
+=================================== FAILURES ===================================
+___________________ test_shipped_settings_enable_shared_gate ___________________
+/Users/danielngira/assessments/cloud-assessment/experiments/test_vision_concurrency.py:16: in test_shipped_settings_enable_shared_gate
+    assert flags.SHARED_GATE is True
+E   assert False is True
+E    +  where False = flags.SHARED_GATE
+______ test_overlapping_jobs_respect_vision_account_limit[False-None-10] _______
+/Users/danielngira/assessments/cloud-assessment/experiments/test_vision_concurrency.py:53: in test_overlapping_jobs_respect_vision_account_limit
+    assert vision.SERVICE.throttled_count == 0
+E   assert 200 == 0
+E    +  where 200 = <takeoff.services.vision._VisionService object at 0x1074dd160>.throttled_count
+E    +    where <takeoff.services.vision._VisionService object at 0x1074dd160> = vision.SERVICE
+______ test_overlapping_jobs_respect_vision_account_limit[False-False-10] ______
+/Users/danielngira/assessments/cloud-assessment/experiments/test_vision_concurrency.py:53: in test_overlapping_jobs_respect_vision_account_limit
+    assert vision.SERVICE.throttled_count == 0
+E   assert 120 == 0
+E    +  where 120 = <takeoff.services.vision._VisionService object at 0x1074dd160>.throttled_count
+E    +    where <takeoff.services.vision._VisionService object at 0x1074dd160> = vision.SERVICE
+_______ test_overlapping_jobs_respect_vision_account_limit[True-None-10] _______
+/Users/danielngira/assessments/cloud-assessment/experiments/test_vision_concurrency.py:53: in test_overlapping_jobs_respect_vision_account_limit
+    assert vision.SERVICE.throttled_count == 0
+E   assert 85 == 0
+E    +  where 85 = <takeoff.services.vision._VisionService object at 0x1074dd160>.throttled_count
+E    +    where <takeoff.services.vision._VisionService object at 0x1074dd160> = vision.SERVICE
+______ test_overlapping_jobs_respect_vision_account_limit[False-True-50] _______
+/Users/danielngira/assessments/cloud-assessment/experiments/test_vision_concurrency.py:53: in test_overlapping_jobs_respect_vision_account_limit
+    assert vision.SERVICE.throttled_count == 0
+E   assert 190 == 0
+E    +  where 190 = <takeoff.services.vision._VisionService object at 0x1074dd160>.throttled_count
+E    +    where <takeoff.services.vision._VisionService object at 0x1074dd160> = vision.SERVICE
+=========================== short test summary info ============================
+FAILED ../../../../Users/danielngira/assessments/cloud-assessment/experiments/test_vision_concurrency.py::test_shipped_settings_enable_shared_gate
+FAILED ../../../../Users/danielngira/assessments/cloud-assessment/experiments/test_vision_concurrency.py::test_overlapping_jobs_respect_vision_account_limit[False-None-10]
+FAILED ../../../../Users/danielngira/assessments/cloud-assessment/experiments/test_vision_concurrency.py::test_overlapping_jobs_respect_vision_account_limit[False-False-10]
+FAILED ../../../../Users/danielngira/assessments/cloud-assessment/experiments/test_vision_concurrency.py::test_overlapping_jobs_respect_vision_account_limit[True-None-10]
+FAILED ../../../../Users/danielngira/assessments/cloud-assessment/experiments/test_vision_concurrency.py::test_overlapping_jobs_respect_vision_account_limit[False-True-50]
+5 failed in 6.17s

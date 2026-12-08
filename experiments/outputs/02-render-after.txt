@@ -1,0 +1,5 @@
+scale_48=3108.36 scale_96_warm=2386.39 scale_96_cold=2386.39 mismatched_pages=0/12 same_scale_reupload_hits=12/12
+.unique_rendered_inputs=495/495 collisions=[] corrupt=[97, 194, 291, 388, 485] areas={100: 82.19, 199: 339.7} labels={1: 'A-01', 99: 'A-99', 100: 'B-01', 150: 'B-51', 199: 'B-100', 200: 'C-01', 500: 'F-01'}
+.changed_rendered_input_reuses_memo_key=False
+.............................
+31 passed in 0.35s

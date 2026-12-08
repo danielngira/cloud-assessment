@@ -1,0 +1,29 @@
+successful_submissions=1/2 responses=['IntegrityError', 'concurrent-replay'] runs=1 pages=2
+Fsubmitted_scale=96 rejected=False returned_scale=48
+Ffirst_scale=48 second_scale=48 empty_not_found=False wait_not_found=True
+F
+=================================== FAILURES ===================================
+____________________ test_concurrent_replays_start_one_job _____________________
+/Users/danielngira/assessments/cloud-assessment/experiments/test_api_job_identity.py:45: in test_concurrent_replays_start_one_job
+    assert responses == ["concurrent-replay"] * 2
+E   AssertionError: assert ['IntegrityEr...rrent-replay'] == ['concurrent-...rrent-replay']
+E     
+E     At index 0 diff: 'IntegrityError' != 'concurrent-replay'
+E     Use -v to get more diff
+______________ test_changed_payload_for_existing_job_is_rejected _______________
+/Users/danielngira/assessments/cloud-assessment/experiments/test_api_job_identity.py:55: in test_changed_payload_for_existing_job_is_rejected
+    with pytest.raises(ValidationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+_______________ test_status_and_wait_are_scoped_to_the_database ________________
+/Users/danielngira/assessments/cloud-assessment/experiments/test_api_job_identity.py:88: in test_status_and_wait_are_scoped_to_the_database
+    assert (first_status["scale"], second_status["scale"], missing, wait_isolated) == (48, 96, True, True)
+E   assert (48, 48, False, True) == (48, 96, True, True)
+E     
+E     At index 1 diff: 48 != 96
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED ../../../../Users/danielngira/assessments/cloud-assessment/experiments/test_api_job_identity.py::test_concurrent_replays_start_one_job
+FAILED ../../../../Users/danielngira/assessments/cloud-assessment/experiments/test_api_job_identity.py::test_changed_payload_for_existing_job_is_rejected
+FAILED ../../../../Users/danielngira/assessments/cloud-assessment/experiments/test_api_job_identity.py::test_status_and_wait_are_scoped_to_the_database
+3 failed in 0.10s

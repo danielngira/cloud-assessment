@@ -1,0 +1,46 @@
+test_smoke_runs_twice_and_queries_the_same_job (__main__.OfflineCloudChecks.test_smoke_runs_twice_and_queries_the_same_job) ... 2026-12-08T04:37:43.993694+00:00 region=us-east-2
+{"status": "SUCCEEDED"}
+[
+  {
+    "job_id": "job-7ce47609ba6c4b2ab5bb71586b8fd9f5",
+    "page_no": 1,
+    "area_sqft": 10
+  },
+  {
+    "job_id": "job-7ce47609ba6c4b2ab5bb71586b8fd9f5",
+    "page_no": 2,
+    "area_sqft": 20
+  },
+  {
+    "job_id": "job-7ce47609ba6c4b2ab5bb71586b8fd9f5",
+    "page_no": 3,
+    "area_sqft": 30
+  }
+]
+{"status": "SUCCEEDED"}
+[
+  {
+    "job_id": "job-7ce47609ba6c4b2ab5bb71586b8fd9f5",
+    "page_no": 1,
+    "area_sqft": 10
+  },
+  {
+    "job_id": "job-7ce47609ba6c4b2ab5bb71586b8fd9f5",
+    "page_no": 2,
+    "area_sqft": 20
+  },
+  {
+    "job_id": "job-7ce47609ba6c4b2ab5bb71586b8fd9f5",
+    "page_no": 3,
+    "area_sqft": 30
+  }
+]
+ok
+test_worker_replay_preserves_three_rows (__main__.OfflineCloudChecks.test_worker_replay_preserves_three_rows) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.009s
+
+OK
+Both executions succeeded and each query returned the same three results.
+Offline DynamoDB double after replay: 3 rows, areas [10, 20, 30]

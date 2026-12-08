@@ -1,18 +1,22 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from ..config import settings
-from ..core import units
+from ..core import clock, units
 
 
 def iso_utc(stamp):
     """Render a stored timestamp for the API (RFC 3339, UTC)."""
-    return datetime.fromisoformat(stamp).strftime("%Y-%m-%dT%H:%M:%SZ")
+    instant = datetime.fromisoformat(stamp)
+    if instant.tzinfo is None:
+        instant = instant.replace(tzinfo=clock.REGION_TZ)
+    return instant.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def progress_pct(row):
     if row["total_pages"] <= 0:
         return 0.0
-    pct = 100.0 * row["pages_done"] / row["total_pages"]
+    settled = row["pages_done"] + row["pages_failed"]
+    pct = 100.0 * settled / row["total_pages"]
     return min(100.0, round(pct, 1))
 
 

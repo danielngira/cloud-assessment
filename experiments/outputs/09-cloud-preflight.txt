@@ -1,0 +1,56 @@
+2026-12-08T04:37:20Z
+terraform fmt -check: passed
+terraform init:
+Initializing the backend...
+
+Initializing provider plugins...
+- Finding hashicorp/archive versions matching "~> 2.7"...
+- Finding hashicorp/aws versions matching "~> 6.0"...
+
+Error: Failed to query available provider packages
+
+Could not retrieve the list of available versions for provider
+hashicorp/archive: could not connect to registry.terraform.io: failed to
+request discovery document: GET
+https://registry.terraform.io/.well-known/terraform.json giving up after 4
+attempt(s): Get "https://registry.terraform.io/.well-known/terraform.json":
+dial tcp: lookup registry.terraform.io: no such host
+
+To see which modules are currently depending on hashicorp/archive and what
+versions are specified, run the following command:
+    terraform providers
+
+Error: Failed to query available provider packages
+
+Could not retrieve the list of available versions for provider hashicorp/aws:
+could not connect to registry.terraform.io: failed to request discovery
+document: GET https://registry.terraform.io/.well-known/terraform.json giving
+up after 4 attempt(s): Get
+"https://registry.terraform.io/.well-known/terraform.json": dial tcp: lookup
+registry.terraform.io: no such host
+
+To see which modules are currently depending on hashicorp/aws and what
+versions are specified, run the following command:
+    terraform providers
+terraform validate:
+
+Error: Missing required provider
+
+This configuration requires provider registry.terraform.io/hashicorp/archive,
+but that provider isn't available. You may be able to install it
+automatically by running:
+  terraform init
+
+Error: Missing required provider
+
+This configuration requires provider registry.terraform.io/hashicorp/aws, but
+that provider isn't available. You may be able to install it automatically by
+running:
+  terraform init
+AWS default STS identity:
+
+Unable to locate credentials. You can configure credentials by running "aws configure".
+AWS alternate profile STS identity:
+$ AWS_MAX_ATTEMPTS=1 aws sts get-caller-identity --profile ledger-local --region us-east-2 --no-cli-pager --cli-connect-timeout 4 --cli-read-timeout 4
+
+Could not connect to the endpoint URL: "https://sts.us-east-2.amazonaws.com/"

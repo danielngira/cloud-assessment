@@ -11,9 +11,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 from ..config import settings
 from ..core.errors import PermanentError, TransientError
-from ..services import vision
-from ..storage import repo_jobs, repo_pages
+from ..storage import repo_jobs
 from ..workers import handler
+from . import completion, dispatcher
 
 MAX_ATTEMPTS = 4
 POOL_SIZE = 24
@@ -25,32 +25,25 @@ def _bump_done(db, job_id):
 
 
 def _run_page(db, job, page_no, gate):
+    last_error = None
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
-            with gate:
-                handler.invoke(db, job, page_no, attempt, _NullGate())
+            handler.invoke(db, job, page_no, attempt, gate)
             return True
-        except PermanentError:
+        except PermanentError as exc:
+            last_error = exc
             break
-        except TransientError:
-            time.sleep(0.01 * (2 ** (attempt - 1)))
-    repo_pages.set_status(db, job.job_id, page_no, "failed")
-    repo_jobs.increment_failed(db, job.job_id)
-    return False
-
-
-class _NullGate(object):
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *exc):
-        return False
+        except TransientError as exc:
+            last_error = exc
+            if attempt < MAX_ATTEMPTS:
+                time.sleep(0.01 * (2 ** (attempt - 1)))
+    return dispatcher.finish_failed_attempts(db, job, page_no, last_error)
 
 
 def start_and_wait(db, job, create=True):
     if create:
         repo_jobs.create(db, job)
-    gate = threading.Semaphore(vision.MAX_CONCURRENT)
+    gate = dispatcher.gate_for(job)
 
     def submit_all():
         with ThreadPoolExecutor(max_workers=POOL_SIZE) as pool:
@@ -59,12 +52,6 @@ def start_and_wait(db, job, create=True):
 
     threading.Thread(target=submit_all, daemon=True).start()
 
-    deadline = time.time() + settings.scheduler.completion_timeout_s
-    while time.time() < deadline:
-        row = repo_jobs.get(db, job.job_id)
-        if row["pages_done"] == row["total_pages"]:
-            repo_jobs.set_status(db, job.job_id, "complete")
-            return repo_jobs.get(db, job.job_id)
-        time.sleep(0.02)
-    repo_jobs.set_status(db, job.job_id, "stuck")
-    return repo_jobs.get(db, job.job_id)
+    return completion.wait_for_settle(
+        db, job.job_id, settings.scheduler.completion_timeout_s, settings.scheduler.poll_interval_s
+    )

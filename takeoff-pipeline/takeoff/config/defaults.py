@@ -11,6 +11,7 @@ DEFAULTS = {
     },
     "vision": {
         "max_in_flight": 10,
+        "shared_gate": True,
         "timeout_s": 2.0,
     },
     "scheduler": {
@@ -34,7 +35,6 @@ DEFAULTS = {
         "progress_events": True,
         "strict_schema": True,
         "legacy_runner": False,
-        "shared_gate": False,
     },
     "display": {
         "units": "sqft",

@@ -2,6 +2,7 @@
 
 import hashlib
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 
 from ..config import flags
 from ..core import ids
@@ -27,9 +28,13 @@ def _int_field(payload, name, default=None):
     if raw is None:
         raise ValidationError("{} is required".format(name))
     try:
-        return int(float(str(raw)))
-    except (TypeError, ValueError):
+        value = Decimal(str(raw))
+    except InvalidOperation:
         raise ValidationError("{} must be an integer, got {!r}".format(name, raw))
+    # Both fields are stored as signed SQLite integers.
+    if not value.is_finite() or not -(2**63) <= value < 2**63 or value != value.to_integral_value():
+        raise ValidationError("{} must be an integer, got {!r}".format(name, raw))
+    return int(value)
 
 
 def parse_submit(payload):

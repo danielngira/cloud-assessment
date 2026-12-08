@@ -31,11 +31,10 @@ def process_page(db, ctx):
         if key is not None:
             memo.put(key, measurement)
 
-    stored = repo_results.record(
-        db, ctx.receipt, job.job_id, ctx.page_no, measurement.area_sqft, measurement.source
+    repo_results.record(
+        db, ctx.receipt, job.job_id, ctx.page_no, measurement.area_sqft, measurement.source,
+        count_done=True,
     )
-    if stored:
-        repo_jobs.increment_done(db, job.job_id)
 
     row = repo_jobs.get(db, job.job_id)
     progress.publish(job.job_id, ctx.page_no, row["pages_done"], row["total_pages"])
